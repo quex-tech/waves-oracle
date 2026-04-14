@@ -31,9 +31,13 @@ export type OracleRequest = {
 
 export async function fetchRequests(address: string, nodeUrl: string) {
   const data = await accountData({ address: address }, nodeUrl);
-  return Object.entries(groupFieldsByKey(data)).map(([key, value]) =>
-    parseRequest(key, value),
-  );
+  return Object.entries(groupFieldsByKey(data)).flatMap(([key, value]) => {
+    try {
+      return [parseRequest(key, value)];
+    } catch {
+      return [];
+    }
+  });
 }
 
 export async function findRequest(
