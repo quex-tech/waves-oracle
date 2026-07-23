@@ -120,7 +120,7 @@ async function fetchCrls(certs: X509Certificate[]): Promise<Buffer[]> {
   const crls: Buffer[] = [];
 
   for (const url of crlUrls) {
-    const res = await fetch(url);
+    const res = await fetch(url, { signal: AbortSignal.timeout(30_000) });
     if (!res.ok) {
       throw new Error(
         `Failed to fetch CRL from ${url}: ${res.status} ${res.statusText}`,
