@@ -109,6 +109,8 @@ type JsonTdQuoteBody = {
   xfam: string;
 };
 
+const FETCH_TIMEOUT_MS = 60_000;
+
 export class SignerClient {
   constructor(private readonly url: string) {}
 
@@ -124,6 +126,7 @@ export class SignerClient {
         relayer: base16Encode(relayer),
         format: "ride",
       }),
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
     if (!res.ok) {
       throw new Error(
@@ -135,7 +138,9 @@ export class SignerClient {
   }
 
   async publicKey(): Promise<Buffer> {
-    const res = await fetch(new URL("/pubkey", this.url));
+    const res = await fetch(new URL("/pubkey", this.url), {
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
     if (!res.ok) {
       throw new Error(
         `Failed to get signer's public key: ${res.status} ${res.statusText}`,
@@ -145,7 +150,9 @@ export class SignerClient {
   }
 
   async address(): Promise<string> {
-    const res = await fetch(new URL("/address", this.url));
+    const res = await fetch(new URL("/address", this.url), {
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
     if (!res.ok) {
       throw new Error(
         `Failed to get signer's address: ${res.status} ${res.statusText}`,
@@ -155,7 +162,9 @@ export class SignerClient {
   }
 
   async quote(): Promise<Quote> {
-    const res = await fetch(new URL("/quote", this.url));
+    const res = await fetch(new URL("/quote", this.url), {
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
     if (!res.ok) {
       throw new Error(
         `Failed to get signer's quote: ${res.status} ${res.statusText}`,
