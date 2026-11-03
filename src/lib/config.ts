@@ -1,3 +1,4 @@
+import { base58Encode } from "@waves/ts-lib-crypto";
 import { readFile } from "node:fs/promises";
 import { ANY_TD_ADDRESS, FullPoolId } from "./models.js";
 
@@ -68,6 +69,16 @@ export class NetworkConfig {
 
     const config = addressPools[pool.id.toString("hex")];
     return new PoolConfig((config ?? { addresses: {} }).addresses);
+  }
+
+  /** Node `matches` regex selecting request keys of the configured pools. */
+  requestKeyFilter(): string | null {
+    const patterns = Object.entries(this.pools).flatMap(([address, ids]) =>
+      Object.keys(ids).map(
+        (id) => `.*:${address}:${base58Encode(Buffer.from(id, "hex"))}:.*`,
+      ),
+    );
+    return patterns.length ? patterns.join("|") : null;
   }
 
   findDAppName(address: string) {
