@@ -1,0 +1,50 @@
+# One dstack CVM (for example Phala Cloud): the Quex signer inside TDX plus the Waves relayer that feeds it.
+# No image registry: both services start from public base images and fetch pinned commits of the sources.
+# To run your own forks, change the two archive URLs.
+services:
+  signer:
+    image: python:3.12
+    restart: unless-stopped
+    working_dir: /app
+    environment:
+      CONFIG: /app/config.toml
+      ETH_SIGNER_KEY_FILE: /data/sk.txt
+      PYTHONUNBUFFERED: "1"
+    command:
+      - sh
+      - -c
+      - >-
+        curl -fsSL https://github.com/quex-tech/quex-v1-signer/archive/c2691fc57b163e5ec3144d9e1946e385fd34212d.tar.gz
+        | tar xz --strip-components 1 -C /app
+        && pip install -q -r requirements.txt
+        && exec waitress-serve --host 0.0.0.0 --port 8080 --call quex_backend:create_app
+    ports:
+      # Public: /pubkey, /address, /quote, /attestation, /query.
+      - "8080:8080"
+    volumes:
+      # The guest agent: source of the TDX quote and event log.
+      - /var/run/dstack.sock:/var/run/dstack.sock
+      # Signer key: generated on first start, kept across restarts and compose updates of this CVM.
+      - signerkey:/data
+
+  relayer:
+    image: node:22
+    restart: unless-stopped
+    working_dir: /app
+    depends_on:
+      - signer
+    environment:
+      SEED: ${SEED:?set SEED in the env file}
+      CHAIN: ${CHAIN:-T}
+      APPLY: "1"
+    command:
+      - sh
+      - -c
+      - >-
+        curl -fsSL https://github.com/quex-tech/waves-oracle/archive/0c49c3a5fbdb8fdacee1df07910cd7402b67d7a7.tar.gz
+        | tar xz --strip-components 1 -C /app
+        && npm ci --silent && npm run build
+        && exec node dstack/entrypoint.mjs
+
+volumes:
+  signerkey:

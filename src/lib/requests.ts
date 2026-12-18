@@ -29,8 +29,15 @@ export type OracleRequest = {
   reward: number;
 };
 
-export async function fetchRequests(address: string, nodeUrl: string) {
-  const data = await accountData({ address: address }, nodeUrl);
+export async function fetchRequests(
+  address: string,
+  nodeUrl: string,
+  match?: string,
+) {
+  const data = await accountData(
+    match ? { address: address, match: match } : { address: address },
+    nodeUrl,
+  );
   return Object.entries(groupFieldsByKey(data)).flatMap(([key, value]) => {
     try {
       return [parseRequest(key, value)];

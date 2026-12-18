@@ -75,7 +75,16 @@ for (const chainId of values.chain) {
     continue;
   }
 
-  for (const req of await fetchRequests(network.dApps.requests, nodeUrl)) {
+  const keyFilter = network.requestKeyFilter();
+  if (!keyFilter) {
+    continue;
+  }
+
+  for (const req of await fetchRequests(
+    network.dApps.requests,
+    nodeUrl,
+    keyFilter,
+  )) {
     if (req.reward < FEE + minRewardAmount) {
       continue;
     }
