@@ -36,7 +36,7 @@ Request, response and pool dApps are the ones in `config.json` (network `T`, Wav
 
    The first start takes a couple of minutes: the containers fetch and build the sources. Update later with `npx phala deploy --cvm-id <id> -c dstack/docker-compose.yml -e .env`.
 
-4. The signer is published at `https://<app-id>-8080.<gateway-domain>` (both shown by `npx phala cvms get <id>`). The relayer log (`npx phala logs --cvm-id <id> relayer`) prints what consumers need:
+4. The signer is published at `https://<app-id>-8080.<gateway-domain>` (both shown by `npx phala cvms get <id>`). The relayer log (`npx phala logs --cvm-id <id> dstack-relayer-1`) prints what consumers need:
 
    ```
    relayer wallet and pool owner: 3M...
