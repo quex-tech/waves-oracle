@@ -41,7 +41,7 @@ services:
       - sh
       - -c
       - >-
-        curl -fsSL https://github.com/quex-tech/waves-oracle/archive/e5498e5d5983c6ad011d0a31e10bac3465b350de.tar.gz
+        curl -fsSL https://github.com/quex-tech/waves-oracle/archive/0c49c3a5fbdb8fdacee1df07910cd7402b67d7a7.tar.gz
         | tar xz --strip-components 1 -C /app
         && npm ci --silent && npm run build
         && exec node dstack/entrypoint.mjs
