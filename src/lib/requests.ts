@@ -38,9 +38,13 @@ export async function fetchRequests(
     match ? { address: address, match: match } : { address: address },
     nodeUrl,
   );
-  return Object.entries(groupFieldsByKey(data)).map(([key, value]) =>
-    parseRequest(key, value),
-  );
+  return Object.entries(groupFieldsByKey(data)).flatMap(([key, value]) => {
+    try {
+      return [parseRequest(key, value)];
+    } catch {
+      return [];
+    }
+  });
 }
 
 export async function findRequest(
